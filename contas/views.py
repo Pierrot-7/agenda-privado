@@ -78,7 +78,7 @@ def cadastro_usuario(request):
 def inicio(request):
     return render(request, "contas/inicio.html")
 
-
+@never_cache
 def sair_usuario(request):
     logout(request)
     request.session.flush()

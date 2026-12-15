@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excluir Conta | Agenda Online</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f7f4; color: #25352b; }
+        header { background: #176b3b; color: white; padding: 22px max(20px, calc((100% - 600px) / 2)); }
+        header h1 { margin: 0; font-size: 24px; }
+        main { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .card { background: white; padding: 28px; border: 1px solid #f1aeb5; border-radius: 10px; text-align: center; }
+        .botao-perigo { padding: 11px 18px; background: #dc3545; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .botao-cancelar { display: inline-block; padding: 11px 16px; background: #e2ebe4; color: #25352b; text-decoration: none; border-radius: 6px; font-weight: bold; margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Agenda Online — IFRN</h1>
+    </header>
+    <main>
+        <div class="card">
+            <h2 style="color: #b02a37; margin-top: 0;">Excluir Conta Permanentemente</h2>
+            <p>
+                Tem certeza que deseja excluir a conta <strong>{{ request.user.email }}</strong>?
+                Essa ação não pode ser desfeita.
+            </p>
+            <form method="post" style="margin-top: 24px;">
+                {% csrf_token %}
+                <a href="{% url 'agenda:index' %}" class="botao-cancelar">Cancelar</a>
+                <button type="submit" class="botao-perigo">Sim, excluir minha conta</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

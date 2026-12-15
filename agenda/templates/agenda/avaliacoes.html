@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -11,6 +10,9 @@
         main { max-width: 1000px; margin: 32px auto; padding: 0 20px; }
         .card { background: white; padding: 20px; margin: 16px 0; border: 1px solid #d8e7dc; border-radius: 10px; }
         .botao { display: inline-block; padding: 11px 16px; background: #176b3b; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; }
+        .botao-excluir { padding: 8px 14px; background: #dc3545; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .botao-excluir:hover { background: #bb2d3b; }
+        .mensagem-sucesso { background: #e5f5e9; color: #176b3b; border: 1px solid #b7dfc2; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; font-weight: bold; }
         .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
         .tipo { color: #176b3b; font-weight: bold; }
         .vazio { color: #64756a; }
@@ -25,6 +27,13 @@
 
     <main>
         <p><a href="{% url 'agenda:index' %}">← Voltar ao início</a></p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mensagem-sucesso">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
         <h2>Avaliações</h2>
         <p>Organize as provas, os trabalhos avaliativos e as reposições.</p>
 
@@ -53,6 +62,14 @@
                 {% if evento.descricao %}
                     <p><strong>Observações:</strong> {{ evento.descricao }}</p>
                 {% endif %}
+
+                <form method="post"
+                      action="{% url 'agenda:excluir_evento' evento.pk %}"
+                      onsubmit="return confirm('Tem certeza que deseja excluir esta avaliação?');"
+                      style="margin-top: 14px;">
+                    {% csrf_token %}
+                    <button type="submit" class="botao-excluir">Excluir avaliação</button>
+                </form>
             </article>
         {% empty %}
             <section class="card">

@@ -1,7 +1,8 @@
 
 from django import forms
-from .models import Evento
-from .models import Turma
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from .models import Evento, Turma
 
 class TurmaForm(forms.ModelForm):
     class Meta:
@@ -10,7 +11,7 @@ class TurmaForm(forms.ModelForm):
         widgets = {
             'nome': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ex: INFO 4M'
+                'placeholder': 'Ex: INFO 4V'
             }),
             'disciplina': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -18,7 +19,7 @@ class TurmaForm(forms.ModelForm):
             }),
             'periodo': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ex: 2026.2'
+                'placeholder': 'Ex: 2026.1'
             }),
             'descricao': forms.Textarea(attrs={
                 'class': 'form-control',
@@ -74,14 +75,21 @@ class EventoForm(forms.ModelForm):
                 "placeholder": "Informações adicionais...",
             }),
         }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["turma"].empty_label = "Nenhuma turma (Opcional para compromissos)"
 
     def clean(self):
         cleaned_data = super().clean()
 
+        titulo = cleaned_data.get("titulo")
         tipo = cleaned_data.get("tipo")
-        turma = cleaned_data.get("turma")
+        data = cleaned_data.get("data")
         inicio = cleaned_data.get("horario_inicio")
         fim = cleaned_data.get("horario_fim")
+        turma = cleaned_data.get("turma")
+        local = (cleaned_data.get("local") or "").strip()
 
         if tipo in ["prova", "trabalho", "reposicao"] and not turma:
             self.add_error(
@@ -94,5 +102,25 @@ class EventoForm(forms.ModelForm):
                 "horario_fim",
                 "O horário de término deve ser posterior ao início."
             )
+        if titulo and tipo and data and inicio:
+            filtro_duplicado = Evento.objects.filter(
+                titulo__iexact=titulo.strip(),
+                tipo=tipo,
+                data=data,
+                horario_inicio=inicio,
+                turma=turma,
+            )
+            if local:
+                filtro_duplicado = filtro_duplicado.filter(local__iexact=local)
+            else:
+                filtro_duplicado = filtro_duplicado.filter(Q(local__isnull=True) | Q(local=""))
+
+            if self.instance.pk:
+                filtro_duplicado = filtro_duplicado.exclude(pk=self.instance.pk)
+
+            if filtro_duplicado.exists():
+                raise ValidationError(
+                    "Já existe um compromisso ou avaliação cadastrado com essas mesmas informações."
+                )
 
         return cleaned_data
