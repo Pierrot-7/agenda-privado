@@ -6,6 +6,15 @@ from django.views.decorators.cache import never_cache
 from .models import Turma, Evento
 from .forms import EventoForm, TurmaForm
 
+TIPOS_AVALIACAO = ["prova", "trabalho", "reposicao"]
+
+
+def _listagem_do_evento(evento):
+    """Nome da rota da lista em que o evento aparece (compromissos ou avaliações)."""
+    if evento.tipo in TIPOS_AVALIACAO:
+        return "agenda:avaliacoes"
+    return "agenda:meus_compromissos"
+
 
 @never_cache
 @login_required
@@ -33,6 +42,36 @@ def criar_evento(request):
         request,
         "agenda/evento_form.html",
         {"form": form}
+    )
+
+
+@never_cache
+@login_required
+def editar_evento(request, pk):
+    evento = get_object_or_404(Evento, pk=pk)
+    # Guardada antes de montar o formulário: ele altera a instância em memória
+    # mesmo quando a validação falha, e o "Cancelar" deve voltar para a lista
+    # onde o evento realmente está salvo.
+    listagem_atual = _listagem_do_evento(evento)
+
+    if request.method == "POST":
+        form = EventoForm(request.POST, instance=evento)
+
+        if form.is_valid():
+            if form.has_changed():
+                evento = form.save()
+                messages.success(request, "Alterações salvas com sucesso!")
+            else:
+                messages.info(request, "Nenhuma alteração foi feita.")
+            # O tipo pode ter mudado: vai para a lista em que o evento está agora.
+            return redirect(_listagem_do_evento(evento))
+    else:
+        form = EventoForm(instance=evento)
+
+    return render(
+        request,
+        "agenda/evento_form.html",
+        {"form": form, "evento": evento, "voltar_para": listagem_atual}
     )
 
 

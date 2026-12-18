@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Novo Compromisso | Agenda Online IFRN</title>
+    <title>{% if evento %}Editar Evento{% else %}Novo Compromisso{% endif %} | Agenda Online IFRN</title>
     <style>
         * { box-sizing: border-box; }
 
@@ -126,11 +126,20 @@
     </header>
 
     <main>
-        <p><a href="{% url 'agenda:index' %}">← Voltar ao início</a></p>
+        {% if evento %}
+            <p><a href="{% url voltar_para %}">← Voltar para a lista</a></p>
+        {% else %}
+            <p><a href="{% url 'agenda:index' %}">← Voltar ao início</a></p>
+        {% endif %}
 
         <section class="card">
-            <h2>Novo Compromisso</h2>
-            <p>Preencha os dados para cadastrar um novo evento.</p>
+            {% if evento %}
+                <h2>Editar evento</h2>
+                <p>Altere os dados e salve para atualizar o registro.</p>
+            {% else %}
+                <h2>Novo Compromisso</h2>
+                <p>Preencha os dados para cadastrar um novo evento.</p>
+            {% endif %}
 
             {% if messages %}
                 {% for message in messages %}
@@ -170,10 +179,10 @@
 
                 <div class="acoes">
                     <button type="submit" class="botao">
-                        Salvar evento
+                        {% if evento %}Salvar alterações{% else %}Salvar evento{% endif %}
                     </button>
 
-                    <a href="{% url 'agenda:index' %}"
+                    <a href="{% if evento %}{% url voltar_para %}{% else %}{% url 'agenda:index' %}{% endif %}"
                        class="botao secundario">
                         Cancelar
                     </a>

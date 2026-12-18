@@ -58,13 +58,15 @@ class EventoForm(forms.ModelForm):
             "titulo": forms.TextInput(attrs={
                 "placeholder": "Ex.: Reunião pedagógica",
             }),
-            "data": forms.DateInput(attrs={
+            # type="date" só aceita AAAA-MM-DD. Sem o format, o locale pt-br
+            # preenche dd/mm/aaaa e o campo aparece vazio na tela de edição.
+            "data": forms.DateInput(format="%Y-%m-%d", attrs={
                 "type": "date",
             }),
-            "horario_inicio": forms.TimeInput(attrs={
+            "horario_inicio": forms.TimeInput(format="%H:%M", attrs={
                 "type": "time",
             }),
-            "horario_fim": forms.TimeInput(attrs={
+            "horario_fim": forms.TimeInput(format="%H:%M", attrs={
                 "type": "time",
             }),
             "local": forms.TextInput(attrs={
